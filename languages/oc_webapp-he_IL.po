@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: OC Webapp 1.7.1\n"
+"Project-Id-Version: OC Webapp 1.8.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: he_IL\n"
@@ -113,6 +113,15 @@ msgstr "טקסט הכפתור"
 
 msgid "Leave a text field empty to use the default shown in it."
 msgstr "שדה טקסט שיישאר ריק יציג את ברירת המחדל שמופיעה בו."
+
+msgid "Button style"
+msgstr "סגנון הכפתור"
+
+msgid "Outline (colored border and text)"
+msgstr "מתאר (מסגרת וטקסט בצבע)"
+
+msgid "Filled (colored background)"
+msgstr "מלא (רקע בצבע)"
 
 msgid "Button color"
 msgstr "צבע הכפתור"

@@ -123,7 +123,8 @@ html[dir="rtl"] #oc-app-banner .oc-ab__stars-fill {
 	font-size: 12px;
 }
 
-/* Download button: outlined pill in the chosen color, text only. */
+/* Download button: a pill in the chosen color, text only. Outlined by default;
+ * filled when the admin picks "Filled" (.oc-ab--filled). */
 #oc-app-banner .oc-ab__btn {
 	display: none;
 	flex: 0 0 auto;
@@ -148,7 +149,17 @@ html[dir="rtl"] #oc-app-banner .oc-ab__stars-fill {
 #oc-app-banner .oc-ab__btn:hover,
 #oc-app-banner .oc-ab__btn:focus-visible {
 	background: var(--oc-ab-color, #007aff);
-	color: #fff;
+	color: var(--oc-ab-on, #fff);
+}
+
+#oc-app-banner.oc-ab--filled .oc-ab__btn {
+	background: var(--oc-ab-color, #007aff);
+	color: var(--oc-ab-on, #fff);
+}
+
+#oc-app-banner.oc-ab--filled .oc-ab__btn:hover,
+#oc-app-banner.oc-ab--filled .oc-ab__btn:focus-visible {
+	filter: brightness(0.9);
 }
 
 /* Phone: one "Download" button for its own store. Desktop: both stores,

@@ -60,6 +60,7 @@ class OC_Webapp_Banner {
 			'title'       => '',
 			'text'        => '',
 			'button'      => '',
+			'btn_style'   => 'outline',
 			'color'       => '#007aff',
 			'days'        => 7,
 			'rating'      => '1',
@@ -101,6 +102,42 @@ class OC_Webapp_Banner {
 	}
 
 	/**
+	 * How the download button is drawn.
+	 *
+	 * @return array
+	 */
+	private static function button_styles() {
+		return array(
+			'outline' => __( 'Outline (colored border and text)', 'oc_webapp' ),
+			'filled'  => __( 'Filled (colored background)', 'oc_webapp' ),
+		);
+	}
+
+	/**
+	 * Text color that stays readable on the button color: white, or near-black
+	 * when the chosen color is light.
+	 *
+	 * @param string $hex #rgb or #rrggbb
+	 * @return string
+	 */
+	private static function on_color( $hex ) {
+		$hex = ltrim( (string) $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
+			return '#fff';
+		}
+		$lum = 0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+			$c    = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$lum += $weight * ( $c <= 0.03928 ? $c / 12.92 : pow( ( $c + 0.055 ) / 1.055, 2.4 ) );
+		}
+		// White on this color drops under about 3:1 contrast: use dark text.
+		return $lum > 0.3 ? '#1c1c1e' : '#fff';
+	}
+
+	/**
 	 * Settings section + fields on Settings → OC Webapp.
 	 */
 	public function register_settings() {
@@ -127,6 +164,7 @@ class OC_Webapp_Banner {
 			'text'        => __( 'Text', 'oc_webapp' ),
 			'button'      => __( 'Button text', 'oc_webapp' ),
 			'rating'      => __( 'Rating stars', 'oc_webapp' ),
+			'btn_style'   => __( 'Button style', 'oc_webapp' ),
 			'color'       => __( 'Button color', 'oc_webapp' ),
 			'days'        => __( 'Show again after closing', 'oc_webapp' ),
 		);
@@ -165,6 +203,9 @@ class OC_Webapp_Banner {
 		foreach ( array( 'title', 'text', 'button' ) as $key ) {
 			$out[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( $input[ $key ] ) : '';
 		}
+
+		$style            = isset( $input['btn_style'] ) ? sanitize_key( $input['btn_style'] ) : '';
+		$out['btn_style'] = array_key_exists( $style, self::button_styles() ) ? $style : $d['btn_style'];
 
 		$color        = isset( $input['color'] ) ? sanitize_hex_color( $input['color'] ) : '';
 		$out['color'] = $color ? $color : $d['color'];
@@ -329,6 +370,15 @@ class OC_Webapp_Banner {
 		echo '<p class="description">' . esc_html__( 'Read from the stores automatically once a day. Stars appear only once the app has ratings.', 'oc_webapp' ) . '</p>';
 	}
 
+	public function field_btn_style() {
+		$s = self::get_settings();
+		printf( '<select name="%s">', esc_attr( $this->name( 'btn_style' ) ) );
+		foreach ( self::button_styles() as $value => $text ) {
+			printf( '<option value="%s" %s>%s</option>', esc_attr( $value ), selected( $s['btn_style'], $value, false ), esc_html( $text ) );
+		}
+		echo '</select>';
+	}
+
 	public function field_color() {
 		$s = self::get_settings();
 		printf( '<input type="color" name="%s" value="%s">', esc_attr( $this->name( 'color' ) ), esc_attr( $s['color'] ) );
@@ -446,7 +496,7 @@ class OC_Webapp_Banner {
 			}
 		}
 		?>
-<div id="oc-app-banner" class="oc-ab" role="region" aria-label="<?php echo esc_attr( $title ); ?>" style="--oc-ab-color:<?php echo esc_attr( $s['color'] ); ?>" data-oc-ab="<?php echo esc_attr( wp_json_encode( $config ) ); ?>" hidden>
+<div id="oc-app-banner" class="oc-ab<?php echo 'filled' === $s['btn_style'] ? ' oc-ab--filled' : ''; ?>" role="region" aria-label="<?php echo esc_attr( $title ); ?>" style="--oc-ab-color:<?php echo esc_attr( $s['color'] ); ?>;--oc-ab-on:<?php echo esc_attr( self::on_color( $s['color'] ) ); ?>" data-oc-ab="<?php echo esc_attr( wp_json_encode( $config ) ); ?>" hidden>
 	<?php if ( $icon ) : ?>
 	<img class="oc-ab__icon" src="<?php echo esc_url( $icon ); ?>" alt="" width="44" height="44">
 	<?php endif; ?>
