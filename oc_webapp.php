@@ -7,14 +7,14 @@
   Author URI:  http://originalconcepts.co.il
   License:     GPLv2+
   Text Domain: oc_webapp
-  Version:     1.7.1
+  Version:     1.8.0
 */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'OC_WEBAPP_VERSION', '1.7.1' );
+define( 'OC_WEBAPP_VERSION', '1.8.0' );
 define( 'OC_WEBAPP_FILE', __FILE__ );
 define( 'OC_WEBAPP_USER_AGENT_SUBSTR', 'originalconcepts/1.0' );
 
